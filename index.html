@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>『본주 (상·하)』</title>
+<meta name="description" content="『본주』 상권과 하권을 바로 읽거나 내려받을 수 있습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%238c2f24'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23f6f1e4' font-family='serif'%3E%E6%9C%AC%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #ede7d9;
+    --paper-soft: #f6f1e5;
+    --card: #fbf8f0;
+    --ink: #221f1a;
+    --ink-soft: #4a443a;
+    --muted: #776e5e;
+    --line: #c9bda4;
+    --line-soft: #ddd3bf;
+    --accent: #8c2f24;
+    --accent-deep: #6d2119;
+    --serif: "Nanum Myeongjo", "Noto Serif KR", "AppleMyungjo", "Batang", "바탕", "Apple SD Gothic Neo", "Malgun Gothic", serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    font-family: var(--serif);
+    line-height: 1.75;
+    letter-spacing: -0.01em;
+    background:
+      radial-gradient(120% 80% at 12% 0%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 55%),
+      radial-gradient(90% 70% at 90% 100%, rgba(140, 47, 36, 0.055) 0%, rgba(140, 47, 36, 0) 60%),
+      repeating-linear-gradient(0deg, rgba(60, 48, 30, 0.016) 0px, rgba(60, 48, 30, 0.016) 1px, transparent 1px, transparent 4px),
+      var(--paper);
+  }
+
+  .page {
+    width: min(880px, 100%);
+    margin: 0 auto;
+    padding: clamp(32px, 7vw, 84px) clamp(18px, 5vw, 40px) clamp(40px, 6vw, 72px);
+  }
+
+  /* ── 머리말 ───────────────────────────── */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 8px 0 clamp(26px, 4.6vw, 38px);
+  }
+
+  .hero::before,
+  .hero::after {
+    content: "";
+    display: block;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+  }
+  .hero::before { margin-bottom: clamp(26px, 5vw, 42px); }
+  .hero::after { margin-top: clamp(26px, 5vw, 42px); }
+
+  .emblem {
+    display: block;
+    width: clamp(58px, 9vw, 76px);
+    height: auto;
+    margin: 0 auto clamp(14px, 2.4vw, 22px);
+    opacity: 0.9;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: clamp(0.78rem, 1.6vw, 0.9rem);
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(2rem, 7.2vw, 3.35rem);
+    line-height: 1.28;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+  h1 .bracket {
+    color: var(--accent);
+    font-weight: 400;
+  }
+  h1 .sub {
+    display: inline-block;
+    font-size: 0.62em;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  .lede {
+    margin: clamp(12px, 2vw, 18px) auto 0;
+    max-width: 34em;
+    color: var(--muted);
+    font-size: clamp(0.92rem, 1.9vw, 1rem);
+    letter-spacing: 0.01em;
+  }
+
+  /* ── 책 두 권 ─────────────────────────── */
+  .volumes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2.8vw, 26px);
+    align-items: stretch;
+  }
+
+  .volume {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(22px, 3.4vw, 32px) clamp(20px, 3.2vw, 30px) clamp(20px, 3vw, 28px);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 38%),
+      var(--card);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 14px 28px -22px rgba(46, 36, 20, 0.45);
+  }
+
+  .volume::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid var(--line-soft);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .volume > * { position: relative; }
+
+  .vol-top {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 2.4vw, 20px);
+  }
+
+  .cover {
+    flex: none;
+    width: clamp(96px, 24vw, 126px);
+    margin: 0;
+  }
+
+  .cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 12px 20px -14px rgba(46, 36, 20, 0.6);
+  }
+
+  .vol-info { min-width: 0; }
+
+  .vol-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    background: var(--accent);
+    color: #f8f2e4;
+    font-size: 1.02rem;
+    line-height: 1;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(109, 33, 25, 0.35) inset;
+  }
+
+  .vol-label {
+    color: var(--muted);
+    font-size: 0.86rem;
+    letter-spacing: 0.34em;
+  }
+
+  .volume h2 {
+    margin: 0;
+    font-size: clamp(1.45rem, 3.1vw, 1.8rem);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 1.35;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .meta li { display: inline-flex; align-items: center; }
+  .meta li + li::before {
+    content: "";
+    width: 1px;
+    height: 0.82em;
+    margin: 0 12px;
+    background: var(--line);
+  }
+
+  .rule {
+    height: 1px;
+    margin: clamp(16px, 2.6vw, 22px) 0 clamp(16px, 2.6vw, 22px);
+    background: linear-gradient(90deg, var(--line), var(--line-soft) 55%, transparent);
+  }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 12px 20px;
+    border-radius: 3px;
+    font-family: var(--serif);
+    font-size: clamp(1rem, 2.2vw, 1.08rem);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+
+  .btn-download {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #fbf6e9;
+    box-shadow: 0 10px 18px -12px rgba(140, 47, 36, 0.75);
+  }
+  .btn-download:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+
+  .btn-read {
+    background: transparent;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+  }
+  .btn-read:hover { background: var(--ink); color: #f6f1e4; }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn:focus-visible,
+  .volume a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* ── 책 소개 ──────────────────────────── */
+  .about {
+    margin-top: clamp(34px, 6vw, 54px);
+    padding: clamp(26px, 4.4vw, 42px) clamp(22px, 4.4vw, 46px);
+    background: rgba(251, 248, 240, 0.62);
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 clamp(16px, 2.6vw, 22px);
+    font-size: clamp(1.08rem, 2.4vw, 1.24rem);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: var(--ink);
+  }
+  .section-title::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .about p {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+    font-size: clamp(0.95rem, 2vw, 1.02rem);
+    line-height: 1.95;
+    word-break: keep-all;
+  }
+  .about p:last-of-type { margin-bottom: 0; }
+
+  .sayings {
+    margin: clamp(18px, 3vw, 24px) 0;
+    padding: clamp(14px, 2.6vw, 20px) clamp(16px, 3vw, 24px);
+    border-left: 3px solid var(--accent);
+    background: rgba(140, 47, 36, 0.04);
+  }
+  .sayings p {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(1rem, 2.2vw, 1.1rem);
+    line-height: 1.85;
+    letter-spacing: 0.005em;
+  }
+  .sayings p + p { margin-top: 8px; }
+
+  .bib {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin: clamp(18px, 3vw, 24px) 0 0;
+    padding-top: clamp(14px, 2.4vw, 18px);
+    border-top: 1px solid var(--line-soft);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .bib div { display: flex; gap: 8px; }
+  .bib dt { color: var(--muted); }
+  .bib dd { margin: 0; color: var(--ink-soft); }
+
+  /* ── 꼬리말 ───────────────────────────── */
+  .foot {
+    margin: clamp(30px, 5vw, 46px) 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.84rem;
+    letter-spacing: 0.14em;
+  }
+  .foot .dot { color: var(--accent); margin: 0 0.55em; }
+
+  @media (max-width: 640px) {
+    .volumes { grid-template-columns: 1fr; }
+    .btn { min-height: 56px; }
+    .bib { flex-direction: column; gap: 4px; }
+  }
+
+  @media (max-width: 360px) {
+    .btn { font-size: 0.94rem; padding: 12px 12px; }
+    .cover { width: 86px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="hero">
+    <svg class="emblem" viewBox="0 0 96 96" role="img" aria-label="붓으로 그린 원">
+      <path d="M48 7c22 0 39 16.5 39 39S70 86 48 86 9 71.5 9 47c0-9 3-17.5 8-24" fill="none" stroke="#221f1a" stroke-width="3.2" stroke-linecap="round" opacity="0.86"/>
+      <path d="M48 20c15.5 0 28 12 28 27S63.5 74 48 74 20 62 20 47c0-5.5 1.6-10.7 4.5-15" fill="none" stroke="#8c2f24" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="48" cy="47" r="2.6" fill="#8c2f24"/>
+    </svg>
+    <p class="eyebrow">상권 · 하권</p>
+    <h1><span class="bracket">『</span>본주 <span class="sub">(상·하)</span><span class="bracket">』</span></h1>
+    <p class="lede">두 권의 책을 이곳에서 바로 펼쳐 읽거나<br>PDF 파일로 내려받을 수 있습니다.</p>
+  </header>
+
+  <section class="volumes" aria-label="상권과 하권">
+
+    <article class="volume" aria-labelledby="vol-sang">
+      <div class="vol-top">
+        <figure class="cover">
+          <img src="cover-sang.jpg" alt="『본주』 상권 표지" width="270" height="400" loading="lazy">
+        </figure>
+        <div class="vol-info">
+          <div class="vol-head">
+            <span class="seal" aria-hidden="true">上</span>
+            <span class="vol-label">상권</span>
+          </div>
+          <h2 id="vol-sang">본주 · 상</h2>
+          <ul class="meta">
+            <li>총 300쪽</li>
+            <li>78.4 MB</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="actions">
+        <a class="btn btn-download" href="bonju-sang.pdf" download="본주(상).pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+          PDF 다운로드
+        </a>
+        <a class="btn btn-read" href="bonju-sang.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          바로 읽기 (새 창)
+        </a>
+      </div>
+    </article>
+
+    <article class="volume" aria-labelledby="vol-ha">
+      <div class="vol-top">
+        <figure class="cover">
+          <img src="cover-ha.jpg" alt="『본주』 하권 표지" width="270" height="400" loading="lazy">
+        </figure>
+        <div class="vol-info">
+          <div class="vol-head">
+            <span class="seal" aria-hidden="true">下</span>
+            <span class="vol-label">하권</span>
+          </div>
+          <h2 id="vol-ha">본주 · 하</h2>
+          <ul class="meta">
+            <li>총 314쪽</li>
+            <li>85.0 MB</li>
+          </ul>
+        </div>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+      <div class="actions">
+        <a class="btn btn-download" href="bonju-ha.pdf" download="본주(하).pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+          PDF 다운로드
+        </a>
+        <a class="btn btn-read" href="bonju-ha.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          바로 읽기 (새 창)
+        </a>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <h2 class="section-title" id="about-title">책에 대하여</h2>
+    <p>『본주』는 1887년 경남 하동에서 태어나 일제강점기와 광복, 6·25를 지나며 활동한 여도인 ‘본주(本主) 인정상관(仁正上觀, 1887~1954)’의 생애와 어록, 일화를 담은 책입니다.</p>
+    <blockquote class="sayings">
+      <p>“종교를 갖지 마라. 자신이 곧 미륵이다.”</p>
+      <p>“참다운 수행은 생활 속에서 궁구하고, 마음을 바루고, 덕행하는 것이다.”</p>
+    </blockquote>
+    <p>생활 속의 도리와 효행, 땅과 생명을 귀히 여긴 가르침이 함께 실려 있습니다. 박문기 씨가 지어 정신세계사에서 1995년에 펴낸 책으로, 지금은 절판된 희귀본입니다.</p>
+    <dl class="bib">
+      <div><dt>지은이</dt><dd>박문기</dd></div>
+      <div><dt>펴낸곳</dt><dd>정신세계사</dd></div>
+      <div><dt>간행</dt><dd>1995년 · 절판 희귀본</dd></div>
+    </dl>
+  </section>
+
+  <p class="foot">본주 상권<span class="dot">·</span>하권</p>
+
+</main>
+</body>
+</html>
