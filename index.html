@@ -219,6 +219,34 @@
     background: var(--line);
   }
 
+  .download-count {
+    display: inline-block;
+    margin: 14px 0 0;
+    padding: 4px 12px 5px;
+    border: 1px solid var(--line-soft);
+    border-radius: 999px;
+    background: rgba(140, 47, 36, 0.04);
+    color: var(--ink-soft);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .download-count[hidden] { display: none; }
+  .download-count strong {
+    display: inline-block;
+    color: var(--accent);
+    font-size: 1em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .download-count strong.is-bumped { animation: count-bump 0.28s ease; }
+  @keyframes count-bump {
+    0% { transform: translateY(0) scale(1); }
+    45% { transform: translateY(-1px) scale(1.2); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
   .rule {
     height: 1px;
     margin: clamp(16px, 2.6vw, 22px) 0 clamp(16px, 2.6vw, 22px);
@@ -361,6 +389,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .btn { transition: none; }
+    .download-count strong.is-bumped { animation: none; }
   }
 </style>
 </head>
@@ -395,11 +424,12 @@
             <li>총 300쪽</li>
             <li>78.4 MB</li>
           </ul>
+          <p class="download-count" data-count-box="sang" aria-live="polite" hidden>다운로드 <strong data-count-num>0</strong>회</p>
         </div>
       </div>
       <div class="rule" aria-hidden="true"></div>
       <div class="actions">
-        <a class="btn btn-download" href="bonju-sang.pdf" download="본주(상).pdf">
+        <a class="btn btn-download" href="bonju-sang.pdf" download="본주(상).pdf" data-count-hit="sang">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
           PDF 다운로드
         </a>
@@ -425,11 +455,12 @@
             <li>총 314쪽</li>
             <li>85.0 MB</li>
           </ul>
+          <p class="download-count" data-count-box="ha" aria-live="polite" hidden>다운로드 <strong data-count-num>0</strong>회</p>
         </div>
       </div>
       <div class="rule" aria-hidden="true"></div>
       <div class="actions">
-        <a class="btn btn-download" href="bonju-ha.pdf" download="본주(하).pdf">
+        <a class="btn btn-download" href="bonju-ha.pdf" download="본주(하).pdf" data-count-hit="ha">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
           PDF 다운로드
         </a>
@@ -460,5 +491,104 @@
   <p class="foot">본주 상권<span class="dot">·</span>하권</p>
 
 </main>
+
+<script>
+(function () {
+  "use strict";
+
+  // 익명 카운터(abacus.jasoncameron.dev) — 계정·개인정보 없이 전체 다운로드 횟수만 누적한다.
+  var API = "https://abacus.jasoncameron.dev";
+  var NS = "bonju-book-kr";
+  var COUNTERS = {
+    sang: "sang-pdf-download",
+    ha: "ha-pdf-download"
+  };
+  var state = {};
+
+  function fmt(n) { return Number(n).toLocaleString("ko-KR"); }
+
+  function render(name, animate) {
+    var s = state[name];
+    if (!s || s.value === null) return;
+    s.num.textContent = fmt(s.value);
+    s.box.hidden = false;
+    if (animate) {
+      s.num.classList.remove("is-bumped");
+      void s.num.offsetWidth;
+      s.num.classList.add("is-bumped");
+    }
+  }
+
+  function readInitial(name) {
+    var s = state[name];
+    fetch(API + "/get/" + NS + "/" + s.key, { cache: "no-store" })
+      .then(function (res) {
+        if (res.status === 404) return { value: 0 }; // 아직 한 번도 다운로드되지 않은 카운터
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data.value !== "number") throw new Error("unexpected response");
+        if (s.value === null || data.value > s.value) s.value = data.value;
+        render(name, false);
+      })
+      .catch(function () {
+        // 카운터 서버가 응답하지 않아도 다운로드와 열람은 그대로 동작한다. (숫자 줄은 숨김 유지)
+      });
+  }
+
+  function countHit(name) {
+    var s = state[name];
+    if (!s) return;
+    if (s.value !== null) { // 화면에는 즉시 +1을 반영
+      s.value += 1;
+      render(name, true);
+    }
+    try {
+      fetch(API + "/hit/" + NS + "/" + s.key, { keepalive: true, cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || typeof data.value !== "number") return;
+          if (s.value === null || data.value > s.value) s.value = data.value;
+          render(name, false);
+        })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("[data-count-box]");
+    var hits = document.querySelectorAll("[data-count-hit]");
+    if (!boxes.length || !hits.length) return;
+
+    Array.prototype.forEach.call(boxes, function (box) {
+      var name = box.getAttribute("data-count-box");
+      if (!Object.prototype.hasOwnProperty.call(COUNTERS, name)) return;
+      state[name] = {
+        key: COUNTERS[name],
+        box: box,
+        num: box.querySelector("[data-count-num]"),
+        value: null
+      };
+      readInitial(name);
+    });
+
+    Array.prototype.forEach.call(hits, function (link) {
+      link.addEventListener("click", function () {
+        countHit(link.getAttribute("data-count-hit"));
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 </body>
 </html>
